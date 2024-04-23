@@ -117,7 +117,7 @@ linux      /2afb3b8938a147c883226360efa9ca5e/6.8.7-300.fc40.x86_64/linux
 initrd     /2afb3b8938a147c883226360efa9ca5e/6.8.7-300.fc40.x86_64/initrd
 ```
 
-For example, I always add `selinux=0 vconsole.font=ter-u24b` to /etc/kernel/cmdline. And since the entries are easy to edit files you don't have to reinstall the kernel, you can add your favorite options to those files as well.
+For example, I always add `selinux=0 vconsole.font=ter-u24b` to `/etc/kernel/cmdline`. And since the entries are easy to edit files you don't have to reinstall the kernel, you can add your favorite options to those files as well.
 
 
 ## Let's reboot
