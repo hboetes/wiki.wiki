@@ -17,7 +17,7 @@ Please make a backup of your device and/or of the data, and make sure you have a
 
 You have a working system right now, there is no need to modify it. YOU are choosing to make these modifications, and if you point the finger at me for messing up your device, I will laugh at you.
 
-## Check if you are running EFI
+## Do some checks before you begin
 
 Before doing anything, you should check that you are running using EFI.
 
@@ -29,8 +29,13 @@ test -d /sys/firmware/efi && echo EFI || echo Legacy
 
 If the output is "EFI", you're good to go with this guide.
 
-## Move ESP mount to /efi
+## Disable secure boot
+With the command `mokutil --sb-state` you can test if "secure boot" is enabled, install it with `sudo dnf install mokutil` if you don't have it. If it is enabled, reboot and go into the bios settings and disable secure boot.
 
+Once you have systemd-boot working you can set up secure boot with [sbctl](https://github.com/Foxboron/sbctl), but that's outside of the scope of this article.
+
+
+## Move ESP mount to /efi
 First of all, we need to move the ESP partition from `/boot/efi` to `/efi`
 
 Let's start by creating the folder for EFI mount point
@@ -67,20 +72,20 @@ The first step is to create a folder in the ESP directory with the machine-id in
 sudo mkdir /efi/$(cat /etc/machine-id)
 ```
 
-If you have Fedora 34+, you need to remove GRUB from DNF's protected packages
+You need to remove GRUB from DNF's protected packages
 
 ```
 sudo rm /etc/dnf/protected.d/{grub,shim}*
 ```
 
-Remove GRUB related packages and then nstall systemd-boot.
+Remove GRUB related packages and then install systemd-boot.
 
 ```
 sudo dnf remove -y grubby grub2\* memtest86\* && sudo rm -rf /boot/grub2 && sudo rm -rf /boot/loader
 sudo dnf install -y systemd-boot-unsigned sdubby
 ```
 
-Do not reboot after this:
+The kernel rpms install the kernel image in `/lib/modules/$(uname -r)`, and `kernel-install` puts them in the right place.
 
 ```
 cat /proc/cmdline | cut -d ' ' -f 2- | sudo tee /etc/kernel/cmdline
