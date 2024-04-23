@@ -27,61 +27,97 @@ To do that, you can use the following one-liner:
 test -d /sys/firmware/efi && echo EFI || echo Legacy
 ```
 
-If the result of the command will be "EFI", you're good to go with this guide.
+If the output is "EFI", you're good to go with this guide.
+
 ## Move ESP mount to /efi
 
-First of all, we need to move the ESP partition from /boot/efi to /efi
+First of all, we need to move the ESP partition from `/boot/efi` to `/efi`
 
 Let's start by creating the folder for EFI mount point
 
 sudo mkdir /efi
 
-You can use Vim to edit the fstab file using this command:
+You can use your favorite editor to edit the fstab file using this command:
 
 sudo cp /etc/fstab /etc/fstab.bak # (Make a backup first if you are unsure)
-sudo vi /etc/fstab
+sudo mg /etc/fstab
 
-Edit the line by enering in "insert mode" by pressing the "i" button
-
+Edit this line:
+```
 UUID=xxxx-xxxx    /boot/efi    vfat    umask=0077,shortname=winnt 0 2
-
+```
 to:
-
+```
 UUID=xxxx-xxxx    /efi    vfat    umask=0077,shortname=winnt 0 2
+```
 
-Press the esc button, followed by ":wq"
 
 If you edited correctly you should be able to run successfully the following commands:
 
+```
 sudo umount /boot/efi
 sudo mount /efi
+```
 
-Install systemd-boot
+## Install systemd-boot
 
-The firts step is to create a folder in the ESP directory with the machine-id in the name
+The first step is to create a folder in the ESP directory with the machine-id in the name
 
+```
 sudo mkdir /efi/$(cat /etc/machine-id)
+```
 
 If you have Fedora 34+, you need to remove GRUB from DNF's protected packages
 
-sudo rm /etc/dnf/protected.d/{grub*}
+```
+sudo rm /etc/dnf/protected.d/{grub,shim}*
+```
 
-install systemd-boot and then uninstall GRUB related packages.
+Remove GRUB related packages and then nstall systemd-boot.
 
+```
 sudo dnf remove -y grubby grub2\* memtest86\* && sudo rm -rf /boot/grub2 && sudo rm -rf /boot/loader
 sudo dnf install -y systemd-boot-unsigned sdubby
+```
 
-Do not reboot after this
+Do not reboot after this:
 
+```
 cat /proc/cmdline | cut -d ' ' -f 2- | sudo tee /etc/kernel/cmdline
 sudo bootctl install
-sudo kernel-install add $(uname -r) /lib/modules/$(uname -r)/vmlinuz
+sudo kernel-install -v add $(uname -r) /lib/modules/$(uname -r)/vmlinuz
 sudo dnf reinstall kernel-core
+```
 
-If everyting installs correcry, now you can reboot, and you should boot normally using systemd-boot
+## Change some useful settings:
+This is not strictly necessary, but nice to have:
 
-You can verify everything working correctly with
+```
+cat /efi/loader/loader.conf
+timeout 3
+console-mode keep
+```
+And by editing `/etc/kernel/cmdline` you can affect the generated boot entries in `/efi/loader/entries`
+
+```
+root@localhost-live:~# cat /efi/loader/entries/2afb3b8938a147c883226360efa9ca5e-6.8.7-300.fc40.x86_64.conf 
+# Boot Loader Specification type#1 entry
+# File created by /usr/lib/kernel/install.d/90-loaderentry.install (systemd 255.4-1.fc40)
+title      Fedora Linux 40 (Sway)
+version    6.8.7-300.fc40.x86_64
+machine-id 2afb3b8938a147c883226360efa9ca5e
+sort-key   fedora
+options    root=UUID=6dc41445-98b6-4e64-a50d-a54746d379b0 ro rootflags=subvol=root rhgb quiet systemd.machine_id=2afb3b8938a147c883226360efa9ca5e
+linux      /2afb3b8938a147c883226360efa9ca5e/6.8.7-300.fc40.x86_64/linux
+initrd     /2afb3b8938a147c883226360efa9ca5e/6.8.7-300.fc40.x86_64/initrd
+```
+
+For example, I always add `selinux=0 vconsole.font=ter-u24b` to /etc/kernel/cmdline. And since the entries are easy to edit files you don't have to reinstall the kernel, you can add your favorite options to those files as well.
+
+
+# Let's reboot
+If everything worked correctly, you can reboot with systemd-boot
+
+After which you can verify bootctl with:
 
 sudo bootctl
-
-Enjoy systemd-boot!
