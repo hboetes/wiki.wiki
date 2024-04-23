@@ -89,7 +89,7 @@ sudo dnf remove -y grubby grub2\* memtest86\* && sudo rm -rf /boot/grub2 && sudo
 sudo dnf install -y systemd-boot-unsigned sdubby
 ```
 
-_The kernel rpms install the kernel image in `/lib/modules/$(uname -r)`, and `kernel-install` puts them in the right place for the bootloader to find them._
+_The kernel rpms install the kernel image in `/lib/modules/$(uname -r)`, and `kernel-install` puts them in the right place for the bootloader to find them, and sets up a bootloader file in `/efi/loader/entries`._
 
 ```
 cat /proc/cmdline | cut -d ' ' -f 2- | sudo tee /etc/kernel/cmdline
@@ -99,7 +99,7 @@ sudo dnf reinstall kernel-core
 ```
 
 ## Change some useful settings:
-This is not strictly necessary, but nice to have:
+This is not strictly necessary, but nice to have/know about. Especially setting the timeout to something else than 0 is useful.
 
 ```
 cat /efi/loader/loader.conf
