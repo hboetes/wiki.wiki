@@ -1,14 +1,13 @@
 
 Adjusted after quite a bit of testing from https://kowalski7cc.xyz/blog/systemd-boot-fedora-32/
+And I'm still working on some details, so don't use this how-to just yet.
 
 ## systemd-boot
-
 Since many years, GRUB has been the default manager of every Linux distribution. This until systemd-boot has born, allowing easier configuration and promising enhanced security for our devices.
 
 Let's see how to install it on the new Fedora 40
 
 ## Disclaimer
-
 I am not responsible for bricked computers, system instabilities, dead cats, thermonuclear war, or you getting fired because you lost important work.
 
 Consider practicing this procedure on a virtual machine.
