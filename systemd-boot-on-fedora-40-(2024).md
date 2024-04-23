@@ -120,7 +120,7 @@ initrd     /2afb3b8938a147c883226360efa9ca5e/6.8.7-300.fc40.x86_64/initrd
 For example, I always add `selinux=0 vconsole.font=ter-u24b` to /etc/kernel/cmdline. And since the entries are easy to edit files you don't have to reinstall the kernel, you can add your favorite options to those files as well.
 
 
-# Let's reboot
+## Let's reboot
 If everything worked correctly, you can reboot. Do double-check if you really didn't see the grub boot menu and really saw the systemd-boot manager.
 
 After which you can verify `bootctl` with:
@@ -195,4 +195,59 @@ BootOrder: 0001,0002,0000
 Boot0000* UiApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
 Boot0001* Linux Boot Manager	HD(1,GPT,ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a,0x800,0x12c000)/\EFI\systemd\systemd-bootx64.efi
 Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x2,0x3)/Pci(0x0,0x0){auto_created_boot_option}
+```
+
+## Some house cleaning
+
+There are some leftover files produced for grub which can be removed
+```
+root@localhost-live:~# locate grub
+/efi/EFI/fedora/grub.cfg
+/efi/EFI/fedora/grubia32.efi
+/efi/EFI/fedora/grubx64.efi
+/etc/grub.d
+/etc/default/grub
+/etc/grub.d/35_fwupd
+/usr/lib/python3.12/site-packages/sos/report/plugins/grub.py
+/usr/lib/python3.12/site-packages/sos/report/plugins/grub2.py
+/usr/lib/python3.12/site-packages/sos/report/plugins/__pycache__/grub.cpython-312.opt-1.pyc
+/usr/lib/python3.12/site-packages/sos/report/plugins/__pycache__/grub.cpython-312.pyc
+/usr/lib/python3.12/site-packages/sos/report/plugins/__pycache__/grub2.cpython-312.opt-1.pyc
+/usr/lib/python3.12/site-packages/sos/report/plugins/__pycache__/grub2.cpython-312.pyc
+/usr/lib64/python3.12/site-packages/pyanaconda/modules/storage/bootloader/grub2.py
+/usr/lib64/python3.12/site-packages/pyanaconda/modules/storage/bootloader/__pycache__/grub2.cpython-312.opt-1.pyc
+/usr/lib64/python3.12/site-packages/pyanaconda/modules/storage/bootloader/__pycache__/grub2.cpython-312.pyc
+/usr/sbin/grubby
+/usr/share/augeas/lenses/dist/grub.aug
+/usr/share/augeas/lenses/dist/grubenv.aug
+```
+
+You can test if the file belongs to a package:
+```
+root@localhost-live:~# rpm -qf /usr/sbin/grubby
+sdubby-1.0-8.fc40.noarch
+```
+So that's not the real grubby, but the fake one which we installed before.
+
+```
+root@localhost-live:~# rpm -qf /efi/EFI/fedora/grubia32.efi
+file /efi/EFI/fedora/grubia32.efi is not owned by any package
+```
+
+That means it can safely be removed. And the same goes for all the other files matching grub in /efi
+
+```
+root@localhost-live:~# find /efi -name '*grub*'  -delete
+```
+
+Same goes for these:
+```
+root@localhost-live:~# rm -rf /etc/grub.d /etc/default/grub
+```
+
+## TODO
+And now I have to do some homework, because fwupd needs to be able to add boot entries indeed.
+```
+root@localhost-live:~# rpm -qf /etc/grub.d/35_fwupd
+fwupd-1.9.16-1.fc40.x86_64
 ```
