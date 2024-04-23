@@ -161,7 +161,11 @@ Current Boot Loader:
          File: └─/EFI/systemd/systemd-bootx64.efi
 ```
 
-And we can remove the old grub boot entries:
+## Some house cleaning
+
+There are some leftover files produced for grub which can be removed
+
+### The old grub boot entries:
 ```
 root@localhost-live:~# efibootmgr 
 BootCurrent: 0001
@@ -185,9 +189,8 @@ Boot0001* Linux Boot Manager	HD(1,GPT,ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a,0x800
 Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x2,0x3)/Pci(0x0,0x0){auto_created_boot_option}
 ```
 
-## Some house cleaning
+### Some leftover files.
 
-There are some leftover files produced for grub which can be removed
 ```
 root@localhost-live:~# locate grub
 /efi/EFI/fedora/grub.cfg
@@ -228,13 +231,13 @@ That means it can safely be removed. And the same goes for all the other files m
 root@localhost-live:~# find /efi -name '*grub*'  -delete
 ```
 
-Same goes for these:
+The same goes for these:
 ```
 root@localhost-live:~# rm -rf /etc/grub.d /etc/default/grub
 ```
 
 ## TODO
-And now I have to do some homework, because fwupd needs to be able to add boot entries indeed.
+And now I have to do some homework, because `fwupd` needs to be able to add boot entries indeed.
 ```
 root@localhost-live:~# rpm -qf /etc/grub.d/35_fwupd
 fwupd-1.9.16-1.fc40.x86_64
