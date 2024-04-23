@@ -31,10 +31,9 @@ test -d /sys/firmware/efi && echo EFI || echo Legacy
 If the output is "EFI", you're good to go with this guide.
 
 ## Disable secure boot
-With the command `mokutil --sb-state` you can test if "secure boot" is enabled, install it with `sudo dnf install mokutil` if you don't have it. If it is enabled, reboot and go into the bios settings and disable secure boot.
+With the command `mokutil --sb-state` or `sbctl verify` you can test if "secure boot" is enabled. If it is enabled, reboot and go into the bios settings and disable secure boot.
 
-Once you have systemd-boot working you can set up secure boot with [sbctl](https://github.com/Foxboron/sbctl), but that's outside of the scope of this article.
-
+Once you have systemd-boot working you can set up secure boot with [sbctl](https://github.com/Foxboron/sbctl), but that's outside the scope of this article.
 
 ## Move ESP mount to `/efi`
 First of all, we need to move the ESP partition from `/boot/efi` to `/efi`
@@ -90,7 +89,7 @@ sudo dnf remove -y grubby grub2\* memtest86\* && sudo rm -rf /boot/grub2 && sudo
 sudo dnf install -y systemd-boot-unsigned sdubby
 ```
 
-The kernel rpms install the kernel image in `/lib/modules/$(uname -r)`, and `kernel-install` puts them in the right place for the bootloader to find them.
+_The kernel rpms install the kernel image in `/lib/modules/$(uname -r)`, and `kernel-install` puts them in the right place for the bootloader to find them._
 
 ```
 cat /proc/cmdline | cut -d ' ' -f 2- | sudo tee /etc/kernel/cmdline
