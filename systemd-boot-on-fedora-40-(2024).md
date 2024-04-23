@@ -121,7 +121,9 @@ For example, I always add `selinux=0 vconsole.font=ter-u24b` to `/etc/kernel/cmd
 
 
 ## Let's reboot
-If everything worked correctly, you can reboot. Do double-check if you really didn't see the grub boot menu and really saw the systemd-boot manager.
+If everything worked correctly, you can reboot. Do double-check if you really didn't see the grub boot menu and really saw the systemd-boot manager, which looks a lot like it:
+
+![image](https://github.com/hboetes/wiki/assets/2285225/f3771fc5-7194-4255-8746-79c55838c1af)
 
 After which you can verify `bootctl` with:
 
