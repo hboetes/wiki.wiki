@@ -17,6 +17,8 @@ Please make a backup of your device and/or of the data, and make sure you have a
 
 You have a working system right now, there is no need to modify it. YOU are choosing to make these modifications, and if you point the finger at me for messing up your device, I will laugh at you.
 
+But if you find improvements, please let me know.
+
 ## Do some checks before you begin
 
 Before doing anything, you should check that you are running using EFI.
