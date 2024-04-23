@@ -132,7 +132,6 @@ If everything worked correctly, you can reboot. Do double-check if you really di
 After which you can verify `bootctl` with:
 
 ```
-root@localhost-live:~# bootctl
 System:
       Firmware: UEFI 2.70 (EDK II 1.00)
  Firmware Arch: x64
@@ -143,40 +142,23 @@ System:
 
 Current Boot Loader:
       Product: systemd-boot 255.4-1.fc40
-     Features: \u2713 Boot counting
-               \u2713 Menu timeout control
-               \u2713 One-shot menu timeout control
-               \u2713 Default entry control
-               \u2713 One-shot entry control
-               \u2713 Support for XBOOTLDR partition
-               \u2713 Support for passing random seed to OS
-               \u2713 Load drop-in drivers
-               \u2713 Support Type #1 sort-key field
-               \u2713 Support @saved pseudo-entry
-               \u2713 Support Type #1 devicetree field
-               \u2713 Enroll SecureBoot keys
-               \u2713 Retain SHIM protocols
-               \u2713 Menu can be disabled
-               \u2713 Boot loader sets ESP information
+     Features: ✓ Boot counting
+               ✓ Menu timeout control
+               ✓ One-shot menu timeout control
+               ✓ Default entry control
+               ✓ One-shot entry control
+               ✓ Support for XBOOTLDR partition
+               ✓ Support for passing random seed to OS
+               ✓ Load drop-in drivers
+               ✓ Support Type #1 sort-key field
+               ✓ Support @saved pseudo-entry
+               ✓ Support Type #1 devicetree field
+               ✓ Enroll SecureBoot keys
+               ✓ Retain SHIM protocols
+               ✓ Menu can be disabled
+               ✓ Boot loader sets ESP information
           ESP: /dev/disk/by-partuuid/ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a
-         File: \u2514\u2500/EFI/systemd/systemd-bootx64.efi
-
-Random Seed:
- System Token: set
-       Exists: yes
-
-Available Boot Loaders on ESP:
-          ESP: /efi (/dev/disk/by-partuuid/ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a)
-         File: \u251c\u2500/EFI/systemd/systemd-bootx64.efi (systemd-boot 255.4-1.fc40)
-               \u251c\u2500/EFI/BOOT/BOOTIA32.EFI
-               \u2514\u2500/EFI/BOOT/BOOTX64.EFI (systemd-boot 255.4-1.fc40)
-
-Boot Loaders Listed in EFI Variables:
-        Title: Linux Boot Manager
-           ID: 0x0001
-       Status: active, boot-order
-    Partition: /dev/disk/by-partuuid/ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a
-         File: \u2514\u2500/EFI/systemd/systemd-bootx64.efi
+         File: └─/EFI/systemd/systemd-bootx64.efi
 ```
 
 And we can remove the old grub boot entries:
