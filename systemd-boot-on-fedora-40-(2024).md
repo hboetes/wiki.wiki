@@ -35,17 +35,21 @@ With the command `mokutil --sb-state` you can test if "secure boot" is enabled, 
 Once you have systemd-boot working you can set up secure boot with [sbctl](https://github.com/Foxboron/sbctl), but that's outside of the scope of this article.
 
 
-## Move ESP mount to /efi
+## Move ESP mount to `/efi`
 First of all, we need to move the ESP partition from `/boot/efi` to `/efi`
 
 Let's start by creating the folder for EFI mount point
 
+```
 sudo mkdir /efi
+```
 
-You can use your favorite editor to edit the fstab file using this command:
+You can use your favorite editor to edit the `fstab` file using these commands:
 
-sudo cp /etc/fstab /etc/fstab.bak # (Make a backup first if you are unsure)
+```
+sudo cp /etc/fstab /etc/fstab.bak
 sudo mg /etc/fstab
+```
 
 Edit this line:
 ```
@@ -57,7 +61,7 @@ UUID=xxxx-xxxx    /efi    vfat    umask=0077,shortname=winnt 0 2
 ```
 
 
-If you edited correctly you should be able to run successfully the following commands:
+If you edited correctly, you should be able to run the following commands:
 
 ```
 sudo umount /boot/efi
@@ -85,7 +89,7 @@ sudo dnf remove -y grubby grub2\* memtest86\* && sudo rm -rf /boot/grub2 && sudo
 sudo dnf install -y systemd-boot-unsigned sdubby
 ```
 
-The kernel rpms install the kernel image in `/lib/modules/$(uname -r)`, and `kernel-install` puts them in the right place.
+The kernel rpms install the kernel image in `/lib/modules/$(uname -r)`, and `kernel-install` puts them in the right place for the bootloader to find them.
 
 ```
 cat /proc/cmdline | cut -d ' ' -f 2- | sudo tee /etc/kernel/cmdline
@@ -102,7 +106,7 @@ cat /efi/loader/loader.conf
 timeout 3
 console-mode keep
 ```
-And by editing `/etc/kernel/cmdline` you can affect the generated boot entries in `/efi/loader/entries`
+And by editing `/etc/kernel/cmdline` you can affect the generated boot entries in `/efi/loader/entries`. Be careful there.
 
 ```
 root@localhost-live:~# cat /efi/loader/entries/2afb3b8938a147c883226360efa9ca5e-6.8.7-300.fc40.x86_64.conf 
