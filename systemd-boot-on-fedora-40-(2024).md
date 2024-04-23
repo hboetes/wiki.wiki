@@ -121,8 +121,78 @@ For example, I always add `selinux=0 vconsole.font=ter-u24b` to /etc/kernel/cmdl
 
 
 # Let's reboot
-If everything worked correctly, you can reboot with systemd-boot
+If everything worked correctly, you can reboot. Do double-check if you really didn't see the grub boot menu and really saw the systemd-boot manager.
 
-After which you can verify bootctl with:
+After which you can verify `bootctl` with:
 
-sudo bootctl
+```
+root@localhost-live:~# bootctl
+System:
+      Firmware: UEFI 2.70 (EDK II 1.00)
+ Firmware Arch: x64
+   Secure Boot: disabled
+  TPM2 Support: no
+  Measured UKI: no
+  Boot into FW: supported
+
+Current Boot Loader:
+      Product: systemd-boot 255.4-1.fc40
+     Features: \u2713 Boot counting
+               \u2713 Menu timeout control
+               \u2713 One-shot menu timeout control
+               \u2713 Default entry control
+               \u2713 One-shot entry control
+               \u2713 Support for XBOOTLDR partition
+               \u2713 Support for passing random seed to OS
+               \u2713 Load drop-in drivers
+               \u2713 Support Type #1 sort-key field
+               \u2713 Support @saved pseudo-entry
+               \u2713 Support Type #1 devicetree field
+               \u2713 Enroll SecureBoot keys
+               \u2713 Retain SHIM protocols
+               \u2713 Menu can be disabled
+               \u2713 Boot loader sets ESP information
+          ESP: /dev/disk/by-partuuid/ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a
+         File: \u2514\u2500/EFI/systemd/systemd-bootx64.efi
+
+Random Seed:
+ System Token: set
+       Exists: yes
+
+Available Boot Loaders on ESP:
+          ESP: /efi (/dev/disk/by-partuuid/ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a)
+         File: \u251c\u2500/EFI/systemd/systemd-bootx64.efi (systemd-boot 255.4-1.fc40)
+               \u251c\u2500/EFI/BOOT/BOOTIA32.EFI
+               \u2514\u2500/EFI/BOOT/BOOTX64.EFI (systemd-boot 255.4-1.fc40)
+
+Boot Loaders Listed in EFI Variables:
+        Title: Linux Boot Manager
+           ID: 0x0001
+       Status: active, boot-order
+    Partition: /dev/disk/by-partuuid/ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a
+         File: \u2514\u2500/EFI/systemd/systemd-bootx64.efi
+```
+
+And we can remove the old grub boot entries:
+```
+root@localhost-live:~# efibootmgr 
+BootCurrent: 0001
+Timeout: 0 seconds
+BootOrder: 0001,0003,0002,0000
+Boot0000* UiApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
+Boot0001* Linux Boot Manager	HD(1,GPT,ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a,0x800,0x12c000)/\EFI\systemd\systemd-bootx64.efi
+Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x2,0x3)/Pci(0x0,0x0){auto_created_boot_option}
+Boot0003* Fedora	HD(1,GPT,ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a,0x800,0x12c000)/\EFI\fedora\shimx64.efi
+```
+
+The `systemd-boot` manager is `Linux Boot Manager` and grub is `Fedora`, which is entry `0003`. The command to remove it is:
+
+```
+root@localhost-live:~# efibootmgr -b3 -B
+BootCurrent: 0001
+Timeout: 0 seconds
+BootOrder: 0001,0002,0000
+Boot0000* UiApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
+Boot0001* Linux Boot Manager	HD(1,GPT,ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a,0x800,0x12c000)/\EFI\systemd\systemd-bootx64.efi
+Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x2,0x3)/Pci(0x0,0x0){auto_created_boot_option}
+```
