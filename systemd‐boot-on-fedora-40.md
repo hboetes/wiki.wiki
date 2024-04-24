@@ -1,6 +1,7 @@
 
 Adjusted after quite a bit of testing from https://kowalski7cc.xyz/blog/systemd-boot-fedora-32/
-And I'm still working on some details, fwupd won't work right now, I think…
+And I'm still working on some details, fwupd won't work right now, I think… 
+If you find improvements, please let me know.
 
 ## systemd-boot
 Since many years, GRUB has been the default manager of every Linux distribution. This was until systemd-boot was created, which makes the setup a lot easier and more secure.
@@ -8,13 +9,13 @@ Since many years, GRUB has been the default manager of every Linux distribution.
 Let's see how to install it on the new Fedora 40
 
 ## Disclaimer
+Every computer is different, make sure you can find all the mentioned settings in the bios.
+
 I am not responsible for bricked computers, system instabilities, dead cats, thermonuclear war, or if you get fired because you lost important work.
 
 Please make a backup of your device and/or of the data, and make sure you have a rescue USB stick available. Do some research if you have any concerns about steps documented in this guide. Consider practicing this procedure on a virtual machine.
 
 You have a working system right now, there is no need to modify it. YOU are choosing to make these modifications, and if you point the finger at me for messing up your device, I will laugh at you.
-
-But if you find improvements, please let me know.
 
 ## Do some checks before you begin
 
