@@ -29,7 +29,7 @@ test -d /sys/firmware/efi && echo EFI || echo Legacy
 If the output is "EFI", you're good to go with this guide.
 
 ## Disable secure boot
-With the command `sbctl verify` you can test if "secure boot" is enabled. If it is enabled, reboot and go into the bios settings and disable secure boot.
+With the command `sbctl status` you can test if "secure boot" is enabled. If it is enabled, reboot and go into the bios settings and disable secure boot.
 
 Once you have systemd-boot working, you can set up secure boot with [sbctl](https://github.com/Foxboron/sbctl), but that's outside the scope of this article.
 
