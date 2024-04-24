@@ -58,6 +58,8 @@ to:
 UUID=xxxx-xxxx    /efi    vfat    umask=0077,shortname=winnt 0 2
 ```
 
+And comment out the entry for `/boot`
+
 
 If you edited correctly, you should be able to run the following commands:
 
