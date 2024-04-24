@@ -95,7 +95,7 @@ XXX explain these settings
 ```
 cat /proc/cmdline | cut -d ' ' -f 2- | sudo tee /etc/kernel/cmdline
 echo 'BOOT_ROOT=/efi\nlayout=bls' > /etc/kernel/install.conf
-echo dracut_rescue_image=no > /etc/dracut.conf.d/01-rescue.conf
+echo dracut_rescue_image=no > /etc/dracut.conf.d/99-rescue.conf
 sudo bootctl install
 sudo kernel-install -v add $(uname -r) /lib/modules/$(uname -r)/vmlinuz
 sudo dnf reinstall kernel-core
