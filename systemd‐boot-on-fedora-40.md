@@ -126,9 +126,34 @@ initrd     /2afb3b8938a147c883226360efa9ca5e/6.8.7-300.fc40.x86_64/initrd
 
 For example, I always add `selinux=0 vconsole.font=ter-u24b` to `/etc/kernel/cmdline`. And since the entries are easy to edit files you don't have to reinstall the kernel, you can add your favorite options to those files as well.
 
+### Remove The old efi grub boot entries:
+```
+root@localhost-live:~# efibootmgr 
+BootCurrent: 0001
+Timeout: 0 seconds
+BootOrder: 0001,0003,0002,0000
+Boot0000* UiApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
+Boot0001* Linux Boot Manager	HD(1,GPT,ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a,0x800,0x12c000)/\EFI\systemd\systemd-bootx64.efi
+Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x2,0x3)/Pci(0x0,0x0){auto_created_boot_option}
+Boot0003* Fedora	HD(1,GPT,ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a,0x800,0x12c000)/\EFI\fedora\shimx64.efi
+```
+
+The `systemd-boot` manager is `Linux Boot Manager` and grub is `Fedora`, which in this case is entry `0003`. The command to remove it is:
+
+```
+root@localhost-live:~# efibootmgr -b3 -B
+BootCurrent: 0001
+Timeout: 0 seconds
+BootOrder: 0001,0002,0000
+Boot0000* UiApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
+Boot0001* Linux Boot Manager	HD(1,GPT,ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a,0x800,0x12c000)/\EFI\systemd\systemd-bootx64.efi
+Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x2,0x3)/Pci(0x0,0x0){auto_created_boot_option}
+```
+
+**Don't be overzealous and leave the other entries in place.**
 
 ## Let's reboot
-If everything worked correctly, you can reboot. Do double-check if you really didn't see the grub boot menu and really saw the systemd-boot manager, which looks a lot like this:
+No you should be able to reboot. Do double-check if you really didn't see the grub boot menu and really saw the systemd-boot manager, which looks a lot like this:
 
 ![image](https://github.com/hboetes/wiki/assets/2285225/f3771fc5-7194-4255-8746-79c55838c1af)
 
@@ -168,30 +193,6 @@ Current Boot Loader:
 ## Some house cleaning
 
 There are some leftovers produced by grub which can be removed
-
-### The old grub boot entries:
-```
-root@localhost-live:~# efibootmgr 
-BootCurrent: 0001
-Timeout: 0 seconds
-BootOrder: 0001,0003,0002,0000
-Boot0000* UiApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
-Boot0001* Linux Boot Manager	HD(1,GPT,ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a,0x800,0x12c000)/\EFI\systemd\systemd-bootx64.efi
-Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x2,0x3)/Pci(0x0,0x0){auto_created_boot_option}
-Boot0003* Fedora	HD(1,GPT,ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a,0x800,0x12c000)/\EFI\fedora\shimx64.efi
-```
-
-The `systemd-boot` manager is `Linux Boot Manager` and grub is `Fedora`, which in this case is entry `0003`. The command to remove it is:
-
-```
-root@localhost-live:~# efibootmgr -b3 -B
-BootCurrent: 0001
-Timeout: 0 seconds
-BootOrder: 0001,0002,0000
-Boot0000* UiApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
-Boot0001* Linux Boot Manager	HD(1,GPT,ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a,0x800,0x12c000)/\EFI\systemd\systemd-bootx64.efi
-Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x2,0x3)/Pci(0x0,0x0){auto_created_boot_option}
-```
 
 ### Some leftover files.
 
