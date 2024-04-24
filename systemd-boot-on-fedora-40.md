@@ -1,6 +1,6 @@
 
 Adjusted after quite a bit of testing from https://kowalski7cc.xyz/blog/systemd-boot-fedora-32/
-And I'm still working on some details, fwupd won't work right now.
+And I'm still working on some details, fwupd won't work right now, I think…
 
 ## systemd-boot
 Since many years, GRUB has been the default manager of every Linux distribution. This was until systemd-boot was created, which makes the setup a lot easier and more secure.
