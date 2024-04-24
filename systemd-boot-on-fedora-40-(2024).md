@@ -3,16 +3,14 @@ Adjusted after quite a bit of testing from https://kowalski7cc.xyz/blog/systemd-
 And I'm still working on some details, so don't use this how-to just yet.
 
 ## systemd-boot
-Since many years, GRUB has been the default manager of every Linux distribution. This until systemd-boot has born, allowing easier configuration and promising enhanced security for our devices.
+Since many years, GRUB has been the default manager of every Linux distribution. This was until systemd-boot was created, which makes the setup a lot easier and more secure.
 
 Let's see how to install it on the new Fedora 40
 
 ## Disclaimer
-I am not responsible for bricked computers, system instabilities, dead cats, thermonuclear war, or you getting fired because you lost important work.
+I am not responsible for bricked computers, system instabilities, dead cats, thermonuclear war, or if you get fired because you lost important work.
 
-Consider practicing this procedure on a virtual machine.
-
-Please make a backup of your device and/or of the data, and make sure you have a rescue USB stick available. Do some research if you have any concerns about steps documented in this guide.
+Please make a backup of your device and/or of the data, and make sure you have a rescue USB stick available. Do some research if you have any concerns about steps documented in this guide. Consider practicing this procedure on a virtual machine.
 
 You have a working system right now, there is no need to modify it. YOU are choosing to make these modifications, and if you point the finger at me for messing up your device, I will laugh at you.
 
@@ -31,20 +29,20 @@ test -d /sys/firmware/efi && echo EFI || echo Legacy
 If the output is "EFI", you're good to go with this guide.
 
 ## Disable secure boot
-With the command `mokutil --sb-state` or `sbctl verify` you can test if "secure boot" is enabled. If it is enabled, reboot and go into the bios settings and disable secure boot.
+With the command `sbctl verify` you can test if "secure boot" is enabled. If it is enabled, reboot and go into the bios settings and disable secure boot.
 
-Once you have systemd-boot working you can set up secure boot with [sbctl](https://github.com/Foxboron/sbctl), but that's outside the scope of this article.
+Once you have systemd-boot working, you can set up secure boot with [sbctl](https://github.com/Foxboron/sbctl), but that's outside the scope of this article.
 
 ## Move ESP mount to `/efi`
-First of all, we need to move the ESP partition from `/boot/efi` to `/efi`
+Firstly, we need to move the ESP partition from `/boot/efi` to `/efi`
 
-Let's start by creating the folder for EFI mount point
+Let's start by creating the folder for EFI mount point:
 
 ```
 sudo mkdir /efi
 ```
 
-You can use your favorite editor to edit the `fstab` file using these commands:
+You can use your favorite editor to edit the `/etc/fstab` file using these commands:
 
 ```
 sudo cp /etc/fstab /etc/fstab.bak
@@ -99,7 +97,7 @@ sudo dnf reinstall kernel-core
 ```
 
 ## Change some useful settings:
-This is not strictly necessary, but nice to have/know about. Especially setting the timeout to something else than 0 is useful.
+This is not strictly necessary, but nice to have/know about. Especially, setting the timeout to something else than 0 is useful.
 
 ```
 cat /efi/loader/loader.conf
@@ -125,13 +123,14 @@ For example, I always add `selinux=0 vconsole.font=ter-u24b` to `/etc/kernel/cmd
 
 
 ## Let's reboot
-If everything worked correctly, you can reboot. Do double-check if you really didn't see the grub boot menu and really saw the systemd-boot manager, which looks a lot like it:
+If everything worked correctly, you can reboot. Do double-check if you really didn't see the grub boot menu and really saw the systemd-boot manager, which looks a lot like this:
 
 ![image](https://github.com/hboetes/wiki/assets/2285225/f3771fc5-7194-4255-8746-79c55838c1af)
 
-After which you can verify `bootctl` with:
+After which you can verify the output of `bootctl`:
 
 ```
+root@localhost-live:~# bootctl
 System:
       Firmware: UEFI 2.70 (EDK II 1.00)
  Firmware Arch: x64
@@ -163,7 +162,7 @@ Current Boot Loader:
 
 ## Some house cleaning
 
-There are some leftover files produced for grub which can be removed
+There are some leftovers produced by grub which can be removed
 
 ### The old grub boot entries:
 ```
@@ -177,7 +176,7 @@ Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x2,0x3)/Pci(0x0,0x0){auto_created_b
 Boot0003* Fedora	HD(1,GPT,ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a,0x800,0x12c000)/\EFI\fedora\shimx64.efi
 ```
 
-The `systemd-boot` manager is `Linux Boot Manager` and grub is `Fedora`, which is entry `0003`. The command to remove it is:
+The `systemd-boot` manager is `Linux Boot Manager` and grub is `Fedora`, which in this case is entry `0003`. The command to remove it is:
 
 ```
 root@localhost-live:~# efibootmgr -b3 -B
@@ -218,7 +217,7 @@ You can test if the file belongs to a package:
 root@localhost-live:~# rpm -qf /usr/sbin/grubby
 sdubby-1.0-8.fc40.noarch
 ```
-So that's not the real grubby, but the fake one which we installed before.
+So that's not the real grubby, but the fake one which we installed before. We want to keep it.
 
 ```
 root@localhost-live:~# rpm -qf /efi/EFI/fedora/grubia32.efi
