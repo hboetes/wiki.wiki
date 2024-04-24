@@ -91,8 +91,11 @@ sudo dnf install -y systemd-boot-unsigned sdubby
 
 _The kernel rpms install the kernel image in `/lib/modules/$(uname -r)`, and `kernel-install` puts them in the right place for the bootloader to find them, and sets up a bootloader file in `/efi/loader/entries`._
 
+XXX explain these settings
 ```
 cat /proc/cmdline | cut -d ' ' -f 2- | sudo tee /etc/kernel/cmdline
+echo 'BOOT_ROOT=/efi\nlayout=bls' > /etc/kernel/install.conf
+echo dracut_rescue_image=no > /etc/dracut.conf.d/01-rescue.conf
 sudo bootctl install
 sudo kernel-install -v add $(uname -r) /lib/modules/$(uname -r)/vmlinuz
 sudo dnf reinstall kernel-core
