@@ -75,43 +75,55 @@ The first step is to create a folder in the ESP directory with the machine-id in
 
 ```
 sudo mkdir /efi/$(cat /etc/machine-id)
+
 ```
 
-You need to remove GRUB from DNF's protected packages
+### Remove GRUB related packages and config files.
+You need to remove GRUB from DNF's protected packages before you can uninstall them.
 
 ```
 sudo rm /etc/dnf/protected.d/{grub,shim}*
-```
-
-Remove GRUB related packages and then install systemd-boot.
-
-```
-sudo dnf remove -y grubby grub2\* memtest86\* && sudo rm -rf /boot/grub2 && sudo rm -rf /boot/loader
+sudo dnf remove -y grubby grub2\* memtest86\*
+sudo rm -rf /boot/grub2
+sudo rm -rf /boot/loader
 sudo dnf install -y systemd-boot-unsigned sdubby
 ```
 
-_The kernel rpms install the kernel image in `/lib/modules/$(uname -r)`, and `kernel-install` puts them in the right place for the bootloader to find them, and sets up a bootloader file in `/efi/loader/entries`._
-
-XXX explain these settings
+This file contains the options which will be passed to the kernel at boot time.
 ```
 cat /proc/cmdline | cut -d ' ' -f 2- | sudo tee /etc/kernel/cmdline
+```
+
+This file contains the instructions for the kernel-installer
+```
 echo 'BOOT_ROOT=/efi\nlayout=bls' > /etc/kernel/install.conf
+```
+
+You can skip this if you really want a rescue image, I use a boot USB if I need to rescue things, it also saves a lot of space on the `/efi` partition.
+```
 echo dracut_rescue_image=no > /etc/dracut.conf.d/99-rescue.conf
+```
+
+Install the actual bootloader.
+```
 sudo bootctl install
+```
+
+The kernel rpms install the kernel image in `/lib/modules/$(uname -r)`, and `kernel-install` puts them in the right place for the bootloader to find them, and sets up a bootloader file in `/efi/loader/entries`.
+
+```
 sudo kernel-install -v add $(uname -r) /lib/modules/$(uname -r)/vmlinuz
 sudo dnf reinstall kernel-core
 ```
 
 ## Change some useful settings:
-This is not strictly necessary, but nice to have/know about. Especially, setting the timeout to something else than 0 is useful.
-
+This is not strictly necessary, but nice to have/know about. The file `/efi/loader/loader.conf` contains the settings for the bootloader. Especially, setting the timeout to something else than 0 is useful.
 ```
-cat /efi/loader/loader.conf
 timeout 3
 console-mode keep
 ```
-And by editing `/etc/kernel/cmdline` you can affect the generated boot entries in `/efi/loader/entries`. Be careful there.
 
+And by editing `/etc/kernel/cmdline` you can affect the generated boot entries in `/efi/loader/entries`. Be careful there.
 ```
 root@localhost-live:~# cat /efi/loader/entries/2afb3b8938a147c883226360efa9ca5e-6.8.7-300.fc40.x86_64.conf 
 # Boot Loader Specification type#1 entry
@@ -154,7 +166,7 @@ Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x2,0x3)/Pci(0x0,0x0){auto_created_b
 **Don't be overzealous and leave the other entries in place.**
 
 ## Let's reboot
-No you should be able to reboot. Do double-check if you really didn't see the grub boot menu and really saw the systemd-boot manager, which looks a lot like this:
+Now you should be able to reboot. Do double-check if you really didn't see the grub boot menu and really saw the systemd-boot manager, which looks a lot like this:
 
 ![image](https://github.com/hboetes/wiki/assets/2285225/f3771fc5-7194-4255-8746-79c55838c1af)
 
