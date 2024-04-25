@@ -1,33 +1,30 @@
-
 Adjusted after quite a bit of testing from https://kowalski7cc.xyz/blog/systemd-boot-fedora-32/
-And I'm still working on some details, fwupd won't work right now, I think… 
+And I'm still working on some details, fwupd won't work right now, I think…
 If you find improvements, please let me know.
 
 ## systemd-boot
-Since many years, GRUB has been the default manager of every Linux distribution. This was until systemd-boot was created, which makes the setup a lot easier and more secure.
+For many years, GRUB has been the default manager of every Linux distribution. This was until systemd-boot was created, which makes the setup a lot easier and more secure. It's just not integrated into the installers.
 
-Let's see how to install it on the new Fedora 40
+This guide helps you set it up on the new Fedora 40
 
 ## Disclaimer
-Every computer is different, make sure you can find all the mentioned settings in the bios.
-
 I am not responsible for bricked computers, system instabilities, dead cats, thermonuclear war, or if you get fired because you lost important work.
 
 Please make a backup of your device and/or of the data, and make sure you have a rescue USB stick available. Do some research if you have any concerns about steps documented in this guide. Consider practicing this procedure on a virtual machine.
 
-You have a working system right now, there is no need to modify it. YOU are choosing to make these modifications, and if you point the finger at me for messing up your device, I will laugh at you.
+You have a working system right now, there is no need to modify it. I had to reinstall twice before I got all details working.
 
 ## Do some checks before you begin
+Every BIOS is different, make sure you can find the settings for:
+- secure boot
+- uefi
 
-Before doing anything, you should check that you are running using EFI.
-
-To do that, you can use the following one-liner:
+Check that you are running using EFI. To do that, you can use the following one-liner, if the output is "EFI", you're good to go with this guide.
 
 ```
 test -d /sys/firmware/efi && echo EFI || echo Legacy
 ```
 
-If the output is "EFI", you're good to go with this guide.
 
 ## Disable secure boot
 With the command `sbctl status` you can test if "secure boot" is enabled. If it is enabled, reboot and go into the bios settings and disable secure boot.
@@ -43,39 +40,38 @@ Let's start by creating the folder for EFI mount point:
 sudo mkdir /efi
 ```
 
-You can use your favorite editor to edit the `/etc/fstab` file using these commands:
+You can use your favorite editor to edit `/etc/fstab`:
 
 ```
 sudo cp /etc/fstab /etc/fstab.bak
 sudo mg /etc/fstab
 ```
 
-Edit this line:
+Edit these line:
 ```
 UUID=xxxx-xxxx    /boot/efi    vfat    umask=0077,shortname=winnt 0 2
+UUID=yyyy-yyyy    /boot        ext4    defaults                   1 2
 ```
 to:
 ```
-UUID=xxxx-xxxx    /efi    vfat    umask=0077,shortname=winnt 0 2
+UUID=xxxx-xxxx    /efi         vfat    umask=0077,shortname=winnt 0 2
+# UUID=yyyy-yyyy    /boot      ext4    defaults                   1 2
 ```
-
-And comment out the entry for `/boot`
-
 
 If you edited correctly, you should be able to run the following commands:
 
 ```
 sudo umount /boot/efi
+sudo umount /boot
 sudo mount /efi
 ```
 
 ## Install systemd-boot
 
-The first step is to create a folder in the ESP directory with the machine-id in the name
+Now you have to create a folder in the ESP directory with the machine-id in the name
 
 ```
 sudo mkdir /efi/$(cat /etc/machine-id)
-
 ```
 
 ### Remove GRUB related packages and config files.
@@ -94,7 +90,7 @@ This file contains the options which will be passed to the kernel at boot time.
 cat /proc/cmdline | cut -d ' ' -f 2- | sudo tee /etc/kernel/cmdline
 ```
 
-This file contains the instructions for the kernel-installer
+This file contains the settings for the kernel-installer.
 ```
 echo 'BOOT_ROOT=/efi\nlayout=bls' > /etc/kernel/install.conf
 ```
@@ -125,7 +121,7 @@ console-mode keep
 
 And by editing `/etc/kernel/cmdline` you can affect the generated boot entries in `/efi/loader/entries`. Be careful there.
 ```
-root@localhost-live:~# cat /efi/loader/entries/2afb3b8938a147c883226360efa9ca5e-6.8.7-300.fc40.x86_64.conf 
+root@localhost-live:~# cat /efi/loader/entries/2afb3b8938a147c883226360efa9ca5e-6.8.7-300.fc40.x86_64.conf
 # Boot Loader Specification type#1 entry
 # File created by /usr/lib/kernel/install.d/90-loaderentry.install (systemd 255.4-1.fc40)
 title      Fedora Linux 40 (Sway)
@@ -141,7 +137,7 @@ For example, I always add `selinux=0 vconsole.font=ter-u24b` to `/etc/kernel/cmd
 
 ### Remove The old efi grub boot entries:
 ```
-root@localhost-live:~# efibootmgr 
+root@localhost-live:~# efibootmgr
 BootCurrent: 0001
 Timeout: 0 seconds
 BootOrder: 0001,0003,0002,0000
