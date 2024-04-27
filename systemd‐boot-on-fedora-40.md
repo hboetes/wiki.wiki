@@ -114,12 +114,13 @@ root@localhost-live:~# dnf reinstall kernel-core
 
 ## Change some useful settings:
 This is not strictly necessary, but nice to have/know about. The file `/efi/loader/loader.conf` contains the settings for the bootloader. Especially, setting the timeout to something else than 0 is useful. check `man loader.conf` for details.
-```
+```bash
+root@localhost-live:~# cat /efi/loader/loader.conf
 timeout 3
 console-mode keep
 ```
 
-And by editing `/etc/kernel/cmdline` you can affect the generated boot entries in `/efi/loader/entries` in the options line. Be careful here. These entries will end up in `/proc/cmdline`.
+And by editing `/etc/kernel/cmdline` you can affect the generated boot entries in `/efi/loader/entries` in the `options` line. Be careful here. These entries will end up in `/proc/cmdline`.
 ```
 root@localhost-live:~# cat /efi/loader/entries/2afb3b8938a147c883226360efa9ca5e-6.8.7-300.fc40.x86_64.conf
 # Boot Loader Specification type#1 entry
