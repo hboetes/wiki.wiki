@@ -134,7 +134,7 @@ linux      /2afb3b8938a147c883226360efa9ca5e/6.8.7-300.fc40.x86_64/linux
 initrd     /2afb3b8938a147c883226360efa9ca5e/6.8.7-300.fc40.x86_64/initrd
 ```
 
-For example, I always add `selinux=0 vconsole.font=ter-u24b` to `/etc/kernel/cmdline`. And since the entries are easy to edit files you don't have to reinstall the kernel, you can add your favorite options to those files as well.
+For example, I always add `selinux=0 vconsole.font=ter-u24b` to `/etc/kernel/cmdline`. And since the entries are easy to edit files, you don't have to reinstall the kernel, you can add your favorite options to those files as well.
 
 ### Remove The old efi grub boot entries:
 ```bash
@@ -165,7 +165,7 @@ Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x2,0x3)/Pci(0x0,0x0){auto_created_b
 
 ## Overview
 
-This is what your /efi partition should look like, if it's not, you probably missed something.
+This is what your `/efi` partition should look like, if it's not, you probably missed something.
 
 ```bash
 root@it1notebook ~ #  find /efi
@@ -285,7 +285,7 @@ You can test if the file belongs to a package:
 root@localhost-live:~# rpm -qf /usr/sbin/grubby
 sdubby-1.0-8.fc40.noarch
 ```
-So that's not the real grubby, but the fake one which we installed before. We want to keep it.
+So that's not the real `grubby`, but the fake one which we installed before. We want to keep it.
 
 ```bash
 root@localhost-live:~# rpm -qf /efi/EFI/fedora/grubia32.efi
@@ -304,6 +304,6 @@ root@localhost-live:~# rm -rf /etc/grub.d /etc/default/grub
 ```
 
 ## fwupd
-fwupd is the magnificent tool that can upgrade your firmwares.
+`fwupd` is the magnificent tool that can upgrade your firmwares.
 Check if `fwupd` can find the `/efi` partition by running: `fwupdmgr refresh`.
 If you get this `WARNING: UEFI ESP partition not detected or configured` follow this howto: https://github.com/fwupd/fwupd/wiki/PluginFlag:esp-not-found
