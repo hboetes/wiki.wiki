@@ -21,7 +21,7 @@ Every BIOS is different, so make sure you can find the settings for:
 
 Check that you are running using EFI. To do that, you can use the following one-liner, if the output is "EFI", you're good to go with this guide.
 
-```
+```bash
 test -d /sys/firmware/efi && echo EFI || echo Legacy
 ```
 
@@ -36,13 +36,13 @@ Firstly, we need to move the ESP partition from `/boot/efi` to `/efi`
 
 Let's start by creating the folder for EFI mount point:
 
-```
+```bash
 sudo mkdir /efi
 ```
 
 You can use your favorite editor to edit `/etc/fstab`:
 
-```
+```bash
 sudo cp /etc/fstab /etc/fstab.bak
 sudo mg /etc/fstab
 ```
@@ -60,7 +60,7 @@ UUID=xxxx-xxxx    /efi         vfat    umask=0077,shortname=winnt 0 2
 
 If you edited correctly, you should be able to run the following commands:
 
-```
+```bash
 sudo umount /boot/efi
 sudo umount /boot
 sudo mount /efi
@@ -70,14 +70,14 @@ sudo mount /efi
 
 Now you have to create a folder in the ESP directory with the machine-id in the name
 
-```
+```bash
 sudo mkdir /efi/$(cat /etc/machine-id)
 ```
 
 ### Remove GRUB related packages and config files.
 You need to remove GRUB from DNF's protected packages before you can uninstall them.
 
-```
+```bash
 sudo rm /etc/dnf/protected.d/{grub,shim}*
 sudo dnf remove -y grubby grub2\* memtest86\*
 sudo rm -rf /boot/grub2
@@ -86,28 +86,28 @@ sudo dnf install -y systemd-boot-unsigned sdubby
 ```
 
 This file contains the options which will be passed to the kernel at boot time.
-```
+```bash
 cat /proc/cmdline | cut -d ' ' -f 2- | sudo tee /etc/kernel/cmdline
 ```
 
 This file contains the settings for the kernel-installer.
-```
+```bash
 echo 'BOOT_ROOT=/efi\nlayout=bls' > /etc/kernel/install.conf
 ```
 
 You can skip this if you really want a rescue image, I use a boot USB if I need to rescue things, it also saves a lot of space on the `/efi` partition.
-```
+```bash
 echo dracut_rescue_image=no > /etc/dracut.conf.d/99-rescue.conf
 ```
 
 Install the actual bootloader.
-```
+```bash
 sudo bootctl install
 ```
 
 The kernel rpms install the kernel image in `/lib/modules/$(uname -r)`, and `kernel-install` puts them in the right place for the bootloader to find them, and sets up a bootloader file in `/efi/loader/entries`.
 
-```
+```bash
 sudo kernel-install -v add $(uname -r) /lib/modules/$(uname -r)/vmlinuz
 sudo dnf reinstall kernel-core
 ```
@@ -136,7 +136,7 @@ initrd     /2afb3b8938a147c883226360efa9ca5e/6.8.7-300.fc40.x86_64/initrd
 For example, I always add `selinux=0 vconsole.font=ter-u24b` to `/etc/kernel/cmdline`. And since the entries are easy to edit files you don't have to reinstall the kernel, you can add your favorite options to those files as well.
 
 ### Remove The old efi grub boot entries:
-```
+```bash
 root@localhost-live:~# efibootmgr
 BootCurrent: 0001
 Timeout: 0 seconds
@@ -149,7 +149,7 @@ Boot0003* Fedora	HD(1,GPT,ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a,0x800,0x12c000)/\
 
 The `systemd-boot` manager is `Linux Boot Manager` and grub is `Fedora`, which in this case is entry `0003`. The command to remove it is:
 
-```
+```bash
 root@localhost-live:~# efibootmgr -b3 -B
 BootCurrent: 0001
 Timeout: 0 seconds
@@ -166,7 +166,7 @@ Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x2,0x3)/Pci(0x0,0x0){auto_created_b
 
 This is what your /efi partition should look like, if it's not, you probably missed something.
 
-```
+```bash
 root@it1notebook ~ #  find /efi
 /efi
 /efi/EFI
@@ -220,7 +220,7 @@ Now you should be able to reboot. Do double-check if you really didn't see the g
 
 After which you can verify the output of `bootctl`:
 
-```
+```bash
 root@localhost-live:~# bootctl
 System:
       Firmware: UEFI 2.70 (EDK II 1.00)
@@ -257,7 +257,7 @@ There are some leftovers produced by grub which can be removed
 
 ### Some leftover files.
 
-```
+```bash
 root@localhost-live:~# locate grub
 /efi/EFI/fedora/grub.cfg
 /efi/EFI/fedora/grubia32.efi
@@ -280,13 +280,13 @@ root@localhost-live:~# locate grub
 ```
 
 You can test if the file belongs to a package:
-```
+```bash
 root@localhost-live:~# rpm -qf /usr/sbin/grubby
 sdubby-1.0-8.fc40.noarch
 ```
 So that's not the real grubby, but the fake one which we installed before. We want to keep it.
 
-```
+```bash
 root@localhost-live:~# rpm -qf /efi/EFI/fedora/grubia32.efi
 file /efi/EFI/fedora/grubia32.efi is not owned by any package
 ```
