@@ -121,7 +121,7 @@ console-mode keep
 ```
 
 And by editing `/etc/kernel/cmdline` you can affect the generated boot entries in `/efi/loader/entries` in the `options` line. Be careful here. These entries will end up in `/proc/cmdline`.
-```
+```bash
 root@localhost-live:~# cat /efi/loader/entries/2afb3b8938a147c883226360efa9ca5e-6.8.7-300.fc40.x86_64.conf
 # Boot Loader Specification type#1 entry
 # File created by /usr/lib/kernel/install.d/90-loaderentry.install (systemd 255.4-1.fc40)
