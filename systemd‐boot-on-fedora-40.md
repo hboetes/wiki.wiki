@@ -31,9 +31,7 @@ With the command `sbctl status` you can test if "secure boot" is enabled. If it 
 
 Once you have systemd-boot working, you can set up secure boot with [`sbctl`](https://github.com/Foxboron/sbctl), but that's outside the scope of this article.
 
-## Move ESP mount to `/efi`
-Firstly, we need to move the ESP partition from `/boot/efi` to `/efi`
-
+## Move ESP mount to `/efi` and unmount `/boot`
 Let's start by creating the folder for EFI mount point:
 
 ```bash
