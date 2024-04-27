@@ -22,7 +22,7 @@ Every BIOS is different, so make sure you can find the settings for:
 Check that you are running using EFI. To do that, you can use the following one-liner, if the output is "EFI", you're good to go with this guide.
 
 ```bash
-test -d /sys/firmware/efi && echo EFI || echo Legacy
+root@localhost-live:~# test -d /sys/firmware/efi && echo EFI || echo Legacy
 ```
 
 
@@ -37,14 +37,14 @@ Firstly, we need to move the ESP partition from `/boot/efi` to `/efi`
 Let's start by creating the folder for EFI mount point:
 
 ```bash
-sudo mkdir /efi
+root@localhost-live:~# mkdir /efi
 ```
 
 You can use your favorite editor to edit `/etc/fstab`:
 
 ```bash
-sudo cp /etc/fstab /etc/fstab.bak
-sudo mg /etc/fstab
+root@localhost-live:~# cp /etc/fstab /etc/fstab.bak
+root@localhost-live:~# mg /etc/fstab
 ```
 
 Edit these line:
@@ -61,9 +61,9 @@ UUID=xxxx-xxxx    /efi         vfat    umask=0077,shortname=winnt 0 2
 If you edited correctly, you should be able to run the following commands:
 
 ```bash
-sudo umount /boot/efi
-sudo umount /boot
-sudo mount /efi
+root@localhost-live:~# umount /boot/efi
+root@localhost-live:~# umount /boot
+root@localhost-live:~# mount /efi
 ```
 
 ## Install `systemd-boot`
@@ -71,45 +71,45 @@ sudo mount /efi
 Now you have to create a folder in the ESP directory with the machine-id in the name
 
 ```bash
-sudo mkdir /efi/$(cat /etc/machine-id)
+root@localhost-live:~# mkdir /efi/$(cat /etc/machine-id)
 ```
 
 ### Remove GRUB related packages and config files.
 You need to remove GRUB from DNF's protected packages before you can uninstall them.
 
 ```bash
-sudo rm /etc/dnf/protected.d/{grub,shim}*
-sudo dnf remove -y grubby grub2\* memtest86\*
-sudo rm -rf /boot/grub2
-sudo rm -rf /boot/loader
-sudo dnf install -y systemd-boot-unsigned sdubby
+root@localhost-live:~# rm /etc/dnf/protected.d/{grub,shim}*
+root@localhost-live:~# dnf remove -y grubby grub2\* memtest86\*
+root@localhost-live:~# rm -rf /boot/grub2
+root@localhost-live:~# rm -rf /boot/loader
+root@localhost-live:~# dnf install -y systemd-boot-unsigned sdubby
 ```
 
 This file contains the options which will be passed to the kernel at boot time.
 ```bash
-cat /proc/cmdline | cut -d ' ' -f 2- | sudo tee /etc/kernel/cmdline
+root@localhost-live:~# cat /proc/cmdline | cut -d ' ' -f 2- | tee /etc/kernel/cmdline
 ```
 
 This file contains the settings for the kernel-installer.
 ```bash
-echo 'BOOT_ROOT=/efi\nlayout=bls' > /etc/kernel/install.conf
+root@localhost-live:~# echo 'BOOT_ROOT=/efi\nlayout=bls' > /etc/kernel/install.conf
 ```
 
 You can skip this if you really want a rescue image, I use a boot USB if I need to rescue things, it also saves a lot of space on the `/efi` partition.
 ```bash
-echo dracut_rescue_image=no > /etc/dracut.conf.d/99-rescue.conf
+root@localhost-live:~# echo dracut_rescue_image=no > /etc/dracut.conf.d/99-rescue.conf
 ```
 
 Install the actual bootloader.
 ```bash
-sudo bootctl install
+root@localhost-live:~# bootctl install
 ```
 
 The kernel rpms install the kernel image in `/lib/modules/$(uname -r)`, and `kernel-install` puts them in the right place for the bootloader to find them, and sets up a bootloader file in `/efi/loader/entries`.
 
 ```bash
-sudo kernel-install -v add $(uname -r) /lib/modules/$(uname -r)/vmlinuz
-sudo dnf reinstall kernel-core
+root@localhost-live:~# kernel-install -v add $(uname -r) /lib/modules/$(uname -r)/vmlinuz
+root@localhost-live:~# dnf reinstall kernel-core
 ```
 
 ## Change some useful settings:
@@ -304,5 +304,5 @@ root@localhost-live:~# rm -rf /etc/grub.d /etc/default/grub
 
 ## fwupd
 fwupd is the magnificent tool that can upgrade your firmwares.
-Check if `fwupd` can find the `/efi` partition by running: `sudo fwupdmgr refresh`.
+Check if `fwupd` can find the `/efi` partition by running: `fwupdmgr refresh`.
 If you get this `WARNING: UEFI ESP partition not detected or configured` follow this howto: https://github.com/fwupd/fwupd/wiki/PluginFlag:esp-not-found
