@@ -1,6 +1,6 @@
 Adjusted after quite a bit of testing from https://kowalski7cc.xyz/blog/systemd-boot-fedora-32/
 And I'm still working on some details, fwupd won't work right now, I think…
-If you find improvements, please let me know.
+If you find improvements, please let me know. Pull requests are best.
 
 ## systemd-boot
 For many years, GRUB has been the default manager of every Linux distribution. This was until systemd-boot was created, which makes the setup a lot easier and more secure. It's just not integrated into the installers.
@@ -302,9 +302,7 @@ The same goes for these:
 root@localhost-live:~# rm -rf /etc/grub.d /etc/default/grub
 ```
 
-## TODO
-And now I have to do some homework, because `fwupd` needs to be able to add boot entries indeed.
-```
-root@localhost-live:~# rpm -qf /etc/grub.d/35_fwupd
-fwupd-1.9.16-1.fc40.x86_64
-```
+## fwupd
+fwupd is the magnificient tool that can upgrade your firmwares.
+Check if `fwupd` can find the `/efi` partition by running: `sudo fwupdmgr refresh`.
+If you get this `WARNING: UEFI ESP partition not detected or configured` follow this howto: https://github.com/fwupd/fwupd/wiki/PluginFlag:esp-not-found
