@@ -7,7 +7,7 @@ For many years, GRUB has been the default manager of every Linux distribution. T
 
 This guide helps you set it up on the new Fedora 40
 
-## Disclaimer
+## **Disclaimer**
 I am not responsible for bricked computers, system instabilities, dead cats, thermonuclear war, or if you get fired because you lost important work.
 
 Please make a backup of your device and/or of the data, and make sure you have a rescue USB stick available. Do some research if you have any concerns about steps documented in this guide. Consider practicing this procedure on a virtual machine.
@@ -15,7 +15,7 @@ Please make a backup of your device and/or of the data, and make sure you have a
 You have a working system right now, there is no need to modify it. I had to reinstall twice before I got all details working.
 
 ## Do some checks before you begin
-Every BIOS is different, make sure you can find the settings for:
+Every BIOS is different, so make sure you can find the settings for:
 - secure boot
 - uefi
 
@@ -26,10 +26,10 @@ test -d /sys/firmware/efi && echo EFI || echo Legacy
 ```
 
 
-## Disable secure boot
+## Disable Secure Boot
 With the command `sbctl status` you can test if "secure boot" is enabled. If it is enabled, reboot and go into the bios settings and disable secure boot.
 
-Once you have systemd-boot working, you can set up secure boot with [sbctl](https://github.com/Foxboron/sbctl), but that's outside the scope of this article.
+Once you have systemd-boot working, you can set up secure boot with [`sbctl`](https://github.com/Foxboron/sbctl), but that's outside the scope of this article.
 
 ## Move ESP mount to `/efi`
 Firstly, we need to move the ESP partition from `/boot/efi` to `/efi`
@@ -66,7 +66,7 @@ sudo umount /boot
 sudo mount /efi
 ```
 
-## Install systemd-boot
+## Install `systemd-boot`
 
 Now you have to create a folder in the ESP directory with the machine-id in the name
 
@@ -293,16 +293,16 @@ file /efi/EFI/fedora/grubia32.efi is not owned by any package
 
 That means it can safely be removed. And the same goes for all the other files matching grub in /efi
 
-```
+```bash
 root@localhost-live:~# find /efi -name '*grub*'  -delete
 ```
 
 The same goes for these:
-```
+```bash
 root@localhost-live:~# rm -rf /etc/grub.d /etc/default/grub
 ```
 
 ## fwupd
-fwupd is the magnificient tool that can upgrade your firmwares.
+fwupd is the magnificent tool that can upgrade your firmwares.
 Check if `fwupd` can find the `/efi` partition by running: `sudo fwupdmgr refresh`.
 If you get this `WARNING: UEFI ESP partition not detected or configured` follow this howto: https://github.com/fwupd/fwupd/wiki/PluginFlag:esp-not-found
