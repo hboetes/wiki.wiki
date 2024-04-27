@@ -113,13 +113,13 @@ sudo dnf reinstall kernel-core
 ```
 
 ## Change some useful settings:
-This is not strictly necessary, but nice to have/know about. The file `/efi/loader/loader.conf` contains the settings for the bootloader. Especially, setting the timeout to something else than 0 is useful.
+This is not strictly necessary, but nice to have/know about. The file `/efi/loader/loader.conf` contains the settings for the bootloader. Especially, setting the timeout to something else than 0 is useful. check `man loader.conf` for details.
 ```
 timeout 3
 console-mode keep
 ```
 
-And by editing `/etc/kernel/cmdline` you can affect the generated boot entries in `/efi/loader/entries`. Be careful there.
+And by editing `/etc/kernel/cmdline` you can affect the generated boot entries in `/efi/loader/entries` in the options line. Be careful here. These entries will end up in `/proc/cmdline`.
 ```
 root@localhost-live:~# cat /efi/loader/entries/2afb3b8938a147c883226360efa9ca5e-6.8.7-300.fc40.x86_64.conf
 # Boot Loader Specification type#1 entry
@@ -159,7 +159,59 @@ Boot0001* Linux Boot Manager	HD(1,GPT,ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a,0x800
 Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x2,0x3)/Pci(0x0,0x0){auto_created_boot_option}
 ```
 
-**Don't be overzealous and leave the other entries in place.**
+**Don't be overzealous and leave the other entries in place. If you want to clean up, do it from the BIOS.**
+
+
+## Overview
+
+This is what your /efi partition should look like, if it's not, you probably missed something.
+
+```
+root@it1notebook ~ #  find /efi
+/efi
+/efi/EFI
+/efi/EFI/BOOT
+/efi/EFI/BOOT/BOOTIA32.EFI
+/efi/EFI/BOOT/BOOTX64.EFI
+/efi/EFI/BOOT/fbia32.efi
+/efi/EFI/BOOT/fbx64.efi
+/efi/EFI/fedora
+/efi/EFI/fedora/grub.cfg
+/efi/EFI/fedora/BOOTIA32.CSV
+/efi/EFI/fedora/BOOTX64.CSV
+/efi/EFI/fedora/gcdia32.efi
+/efi/EFI/fedora/gcdx64.efi
+/efi/EFI/fedora/grubia32.efi
+/efi/EFI/fedora/grubx64.efi
+/efi/EFI/fedora/mmia32.efi
+/efi/EFI/fedora/mmx64.efi
+/efi/EFI/fedora/shim.efi
+/efi/EFI/fedora/shimia32.efi
+/efi/EFI/fedora/shimx64.efi
+/efi/EFI/systemd
+/efi/EFI/systemd/systemd-bootx64.efi
+/efi/EFI/Linux
+/efi/System
+/efi/System/Library
+/efi/System/Library/CoreServices
+/efi/System/Library/CoreServices/SystemVersion.plist
+/efi/loader
+/efi/loader/entries
+/efi/loader/entries/3d79327f45274fd183a1048a539b36bd-6.8.7-300.fc40.x86_64.conf
+/efi/loader/entries/3d79327f45274fd183a1048a539b36bd-6.8.5-301.fc40.x86_64.conf
+/efi/loader/loader.conf
+/efi/loader/entries.srel
+/efi/loader/random-seed
+/efi/mach_kernel
+/efi/3d79327f45274fd183a1048a539b36bd
+/efi/3d79327f45274fd183a1048a539b36bd/6.8.7-300.fc40.x86_64
+/efi/3d79327f45274fd183a1048a539b36bd/6.8.7-300.fc40.x86_64/initrd
+/efi/3d79327f45274fd183a1048a539b36bd/6.8.7-300.fc40.x86_64/linux
+/efi/3d79327f45274fd183a1048a539b36bd/6.8.5-301.fc40.x86_64
+/efi/3d79327f45274fd183a1048a539b36bd/6.8.5-301.fc40.x86_64/initrd
+/efi/3d79327f45274fd183a1048a539b36bd/6.8.5-301.fc40.x86_64/linux
+```
+
 
 ## Let's reboot
 Now you should be able to reboot. Do double-check if you really didn't see the grub boot menu and really saw the systemd-boot manager, which looks a lot like this:
