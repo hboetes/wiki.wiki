@@ -1,5 +1,5 @@
 Adjusted after quite a bit of testing from https://kowalski7cc.xyz/blog/systemd-boot-fedora-32/
-And I'm still working on some details, fwupd won't work right now, I think…
+And I'm still working on some details, for example: fwupd might not work, I have no way to test it.
 If you find improvements, please let me know. Pull requests are best.
 
 ## systemd-boot
