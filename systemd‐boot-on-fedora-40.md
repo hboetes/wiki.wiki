@@ -90,7 +90,7 @@ root@localhost-live:~# cat /proc/cmdline | cut -d ' ' -f 2- | tee /etc/kernel/cm
 
 This file contains the settings for the kernel-installer.
 ```bash
-root@localhost-live:~# echo 'BOOT_ROOT=/efi\nlayout=bls' > /etc/kernel/install.conf
+root@localhost-live:~# echo -e 'BOOT_ROOT=/efi\nlayout=bls' > /etc/kernel/install.conf
 ```
 
 You can skip this if you really want a rescue image, I use a boot USB if I need to rescue things, it also saves a lot of space on the `/efi` partition.
