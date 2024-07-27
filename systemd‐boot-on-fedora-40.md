@@ -347,9 +347,9 @@ Device       Start      End  Sectors  Size Type
 
 Command (m for help):
 
-[root@fedora ~]# umount /dev/sda1
-[root@fedora ~]# umount /dev/sda2
-[root@fedora ~]# fdisk /dev/sda
+root@localhost-live:~#  umount /dev/sda1
+root@localhost-live:~#  umount /dev/sda2
+root@localhost-live:~#  fdisk /dev/sda
 
 Welcome to fdisk (util-linux 2.40.2).
 Changes will remain in memory only, until you decide to write them.
