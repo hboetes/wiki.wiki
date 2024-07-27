@@ -284,7 +284,7 @@ So that's not the real `grubby`, but the fake one which we installed before. We 
 
 ```bash
 root@localhost-live:~# rpm -qf /boot/efi/EFI/fedora/grubia32.efi
-file /efi/EFI/fedora/grubia32.efi is not owned by any package
+file /boot/efi/EFI/fedora/grubia32.efi is not owned by any package
 ```
 
 That means it can safely be removed. And the same goes for all the other files matching grub in /boot/efi
