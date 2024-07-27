@@ -313,13 +313,13 @@ If you get this `WARNING: UEFI ESP partition not detected or configured` follow 
 This might be a bit more tricky, so be careful
 
 ### Install fatresize
-```
-[root@fedora ~]# dnf install fatresize
+```bash
+root@localhost-live:~#  dnf install fatresize
 ```
 
 ### Remove the  /boot partition
-```
-[root@fedora ~]# fdisk /dev/sda
+```bash
+root@localhost-live:~#  fdisk /dev/sda
 
 Welcome to fdisk (util-linux 2.40.2).
 Changes will remain in memory only, until you decide to write them.
@@ -427,10 +427,13 @@ Command (m for help): w
 The partition table has been altered.
 Syncing disks.
 
-[root@fedora ~]# sudo fdisk -s /dev/sda1
+root@localhost-live:~# sudo fdisk -s /dev/sda1
 1662976
-[root@fedora ~]# fatresize -s 1662976k /dev/sda1
+root@localhost-live:~# fatresize -s 1662976k /dev/sda1
 fatresize 1.1.0 (20240717)
 part(start=2048, end=3327999, length=3325952)
-[root@fedora ~]# mount /dev/sda1
+root@localhost-live:~# mount /dev/sda1
+root@localhost-live:~# reboot
 ```
+
+And there you have it, and hopefully you didn't brick your system.
