@@ -52,17 +52,12 @@ UUID=xxxx-xxxx    /boot/efi         vfat    umask=0077,shortname=winnt 0 2
 # UUID=yyyy-yyyy    /boot      ext4    defaults                   1 2
 ```
 
-Create `/boot/efi`
-
-```bash
-root@localhost-live:~# mkdir /boot/efi
-```
-
 If you edited correctly, you should be able to run the following commands:
 
 ```bash
 root@localhost-live:~# umount /boot/efi
 root@localhost-live:~# umount /boot
+root@localhost-live:~# mkdir /boot/efi
 root@localhost-live:~# mount /boot/efi
 ```
 
