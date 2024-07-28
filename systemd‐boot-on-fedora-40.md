@@ -313,7 +313,7 @@ root@localhost-live:~#  dnf install fatresize
 ```
 
 ### Remove the  /boot partition
-```bash
+```
 root@localhost-live:~#  fdisk /dev/sda
 
 Welcome to fdisk (util-linux 2.40.2).
@@ -422,7 +422,7 @@ Command (m for help): w
 The partition table has been altered.
 Syncing disks.
 
-root@localhost-live:~# sudo fdisk -s /dev/sda1
+root@localhost-live:~# fdisk -s /dev/sda1
 1662976
 root@localhost-live:~# fatresize -s 1662976k /dev/sda1
 fatresize 1.1.0 (20240717)
