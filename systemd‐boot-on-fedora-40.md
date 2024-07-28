@@ -305,7 +305,7 @@ If you get this `WARNING: UEFI ESP partition not detected or configured` follow 
 
 
 ## Use the old /boot partition to increase the size of /boot/efi
-This might be a bit more tricky, so be careful
+This might be a bit more tricky and it's really not necessary, so be careful or simply skip this part. All you get is a 1Gb extra to a partition that doesn't need it.
 
 ### Install fatresize
 ```bash
