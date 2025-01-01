@@ -254,7 +254,7 @@ There are some leftovers produced by grub which can be removed
 ### Some leftover files.
 
 ```bash
-root@localhost-live:~# locate grub
+root@localhost-live:~# updatedb; locate grub
 /boot/efi/EFI/fedora/grub.cfg
 /boot/efi/EFI/fedora/grubia32.efi
 /boot/efi/EFI/fedora/grubx64.efi
