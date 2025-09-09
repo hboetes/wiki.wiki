@@ -52,17 +52,12 @@ UUID=xxxx-xxxx    /boot/efi         vfat    umask=0077,shortname=winnt 0 2
 # UUID=yyyy-yyyy    /boot      ext4    defaults                   1 2
 ```
 
-Create `/boot/efi`
-
-```bash
-root@localhost-live:~# mkdir /boot/efi
-```
-
 If you edited correctly, you should be able to run the following commands:
 
 ```bash
 root@localhost-live:~# umount /boot/efi
 root@localhost-live:~# umount /boot
+root@localhost-live:~# mkdir /boot/efi
 root@localhost-live:~# mount /boot/efi
 ```
 
@@ -259,7 +254,7 @@ There are some leftovers produced by grub which can be removed
 ### Some leftover files.
 
 ```bash
-root@localhost-live:~# locate grub
+root@localhost-live:~# updatedb; locate grub
 /boot/efi/EFI/fedora/grub.cfg
 /boot/efi/EFI/fedora/grubia32.efi
 /boot/efi/EFI/fedora/grubx64.efi
@@ -289,7 +284,7 @@ So that's not the real `grubby`, but the fake one which we installed before. We 
 
 ```bash
 root@localhost-live:~# rpm -qf /boot/efi/EFI/fedora/grubia32.efi
-file /efi/EFI/fedora/grubia32.efi is not owned by any package
+file /boot/efi/EFI/fedora/grubia32.efi is not owned by any package
 ```
 
 That means it can safely be removed. And the same goes for all the other files matching grub in /boot/efi
@@ -310,7 +305,7 @@ If you get this `WARNING: UEFI ESP partition not detected or configured` follow 
 
 
 ## Use the old /boot partition to increase the size of /boot/efi
-This might be a bit more tricky, so be careful
+This might be a bit more tricky and it's really not necessary, so be careful or simply skip this part. All you get is a 1Gb extra to a partition that doesn't need it.
 
 ### Install fatresize
 ```bash
@@ -318,7 +313,7 @@ root@localhost-live:~#  dnf install fatresize
 ```
 
 ### Remove the  /boot partition
-```bash
+```
 root@localhost-live:~#  fdisk /dev/sda
 
 Welcome to fdisk (util-linux 2.40.2).
@@ -427,7 +422,7 @@ Command (m for help): w
 The partition table has been altered.
 Syncing disks.
 
-root@localhost-live:~# sudo fdisk -s /dev/sda1
+root@localhost-live:~# fdisk -s /dev/sda1
 1662976
 root@localhost-live:~# fatresize -s 1662976k /dev/sda1
 fatresize 1.1.0 (20240717)
