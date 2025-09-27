@@ -96,6 +96,7 @@ Hang up your harness and get into it.
 - Theo de Blic with a lot of details on how to stall 2-liners <https://www.youtube.com/watch?v=dEuLfPOmD3o>
 - Kris Holub with a lot of details and variations on a high EN/B <https://www.youtube.com/watch?v=oApjKYF-bIo>
 - Kris Holub explaining in great detail and slow motion 2-liner stalls https://youtu.be/Iv1zP02E4A8
+- Max Martini showing full stalls and spins: https://www.youtube.com/watch?v=7o1P31Yxw9Y
 
 ## Graphs
 ![pressure graph of full stall](stall.png)
