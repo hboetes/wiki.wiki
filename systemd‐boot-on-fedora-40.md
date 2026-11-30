@@ -5,7 +5,7 @@ If you find improvements, please let me know. Pull requests are best.
 ## systemd-boot
 For many years, GRUB has been the default manager of every Linux distribution. This was until systemd-boot was created, which makes the setup a lot easier and more secure. It's just not integrated into the installers.
 
-This guide helps you set it up on the new Fedora 40
+This guide helps you set it up on Fedora 40 (which is the version I used when I wrote this HOWTO).
 
 ## **Disclaimer**
 I am not responsible for bricked computers, system instabilities, dead cats, thermonuclear war, or if you get fired because you lost important work.
@@ -22,12 +22,12 @@ Every BIOS is different, so make sure you can find the settings for:
 Check that you are running using EFI. To do that, you can use the following one-liner, if the output is "EFI", you're good to go with this guide.
 
 ```bash
-root@localhost-live:~# test -d /sys/firmware/efi && echo EFI || echo Legacy
+# test -d /sys/firmware/efi && echo EFI || echo Legacy
 ```
 
 
 ## Disable Secure Boot
-With the command `sbctl status` you can test if "secure boot" is enabled. If it is enabled, reboot and go into the bios settings and disable secure boot.
+With the command `bootctl status` (or `mokutil --sb-state`) you can test if "secure boot" is enabled. If it is enabled, reboot and go into the bios settings and disable secure boot.
 
 Once you have systemd-boot working, you can set up secure boot with [`sbctl`](https://github.com/Foxboron/sbctl), but that's outside the scope of this article.
 
@@ -37,8 +37,8 @@ The /boot partition is no longer needed.
 You can use your favorite editor to edit `/etc/fstab`:
 
 ```bash
-root@localhost-live:~# cp /etc/fstab /etc/fstab.bak
-root@localhost-live:~# mg /etc/fstab
+# cp /etc/fstab /etc/fstab.bak
+# mg /etc/fstab
 ```
 
 Edit these line:
@@ -55,10 +55,11 @@ UUID=xxxx-xxxx    /boot/efi         vfat    umask=0077,shortname=winnt 0 2
 If you edited correctly, you should be able to run the following commands:
 
 ```bash
-root@localhost-live:~# umount /boot/efi
-root@localhost-live:~# umount /boot
-root@localhost-live:~# mkdir /boot/efi
-root@localhost-live:~# mount /boot/efi
+# systemctl daemon-reload
+# umount /boot/efi
+# umount /boot
+# mkdir /boot/efi
+# mount /boot/efi
 ```
 
 ## Install `systemd-boot`
@@ -66,58 +67,63 @@ root@localhost-live:~# mount /boot/efi
 Now you have to create a folder in the ESP directory with the machine-id in the name
 
 ```bash
-root@localhost-live:~# mkdir /boot/efi/$(cat /etc/machine-id)
+# mkdir /boot/efi/$(cat /etc/machine-id)
 ```
 
 ### Remove GRUB related packages and config files.
-You need to remove GRUB from DNF's protected packages before you can uninstall them.
+You need to remove GRUB and shim from DNF's protected packages before you can uninstall them.
+`shim` has to go as well: it owns the fallback loader `/boot/efi/EFI/BOOT/BOOTX64.EFI`, which should become systemd-boot.
 
 ```bash
-root@localhost-live:~# rm /etc/dnf/protected.d/{grub,shim}*
-root@localhost-live:~# dnf remove -y grubby grub2\* memtest86\*
-root@localhost-live:~# rm -rf /boot/grub2
-root@localhost-live:~# rm -rf /boot/loader
-root@localhost-live:~# dnf install -y systemd-boot-unsigned sdubby
+# rm /etc/dnf/protected.d/{grub,shim}*
+# dnf remove -y grubby grub2\* shim\* memtest86\*
+# rm -rf /boot/grub2
+# rm -rf /boot/loader
+# dnf install -y systemd-boot-unsigned sdubby
 ```
 
 This file contains the options which will be passed to the kernel at boot time.
 ```bash
-root@localhost-live:~# cat /proc/cmdline | cut -d ' ' -f 2- | tee /etc/kernel/cmdline
+# cut -d ' ' -f 2- /proc/cmdline | tee /etc/kernel/cmdline
 ```
 
 This file contains the settings for the kernel-installer.
 ```bash
-root@localhost-live:~# echo -e 'BOOT_ROOT=/boot/efi\nlayout=bls' > /etc/kernel/install.conf
+# echo -e 'BOOT_ROOT=/boot/efi\nlayout=bls' > /etc/kernel/install.conf
 ```
 
-You can skip this if you really want a rescue image, I use a boot USB if I need to rescue things, it also saves a lot of space on the `/efi` partition.
+You can skip this if you really want a rescue image, I use a boot USB if I need to rescue things, it also saves a lot of space on the `/boot/efi` partition.
 ```bash
-root@localhost-live:~# echo dracut_rescue_image=no > /etc/dracut.conf.d/99-rescue.conf
+# echo dracut_rescue_image=no > /etc/dracut.conf.d/99-rescue.conf
 ```
 
 Install the actual bootloader.
 ```bash
-root@localhost-live:~# bootctl install
+# bootctl install
 ```
 
-The kernel rpms install the kernel image in `/lib/modules/$(uname -r)`, and `kernel-install` puts them in the right place for the bootloader to find them, and sets up a bootloader file in `/boot/efi/loader/entries`.
+Verify that the fallback loader is now systemd-boot, `cmp` should print nothing:
+```bash
+# cmp /boot/efi/EFI/BOOT/BOOTX64.EFI /boot/efi/EFI/systemd/systemd-bootx64.efi
+```
+
+The kernel rpms install the kernel image in `/lib/modules/<version>`, and `kernel-install` puts them in the right place for the bootloader to find them, and sets up a bootloader file in `/boot/efi/loader/entries`. Do this for every installed kernel, not just the running one:
 
 ```bash
-root@localhost-live:~# kernel-install -v add $(uname -r) /lib/modules/$(uname -r)/vmlinuz
-root@localhost-live:~# dnf reinstall kernel-core
+# for d in /lib/modules/*/; do kernel-install -v add "$(basename "$d")" "${d}vmlinuz"; done
 ```
 
 ## Change some useful settings:
-This is not strictly necessary, but nice to have/know about. The file `/efi/loader/loader.conf` contains the settings for the bootloader. Especially, setting the timeout to something else than 0 is useful. check `man loader.conf` for details.
+This is not strictly necessary, but nice to have/know about. The file `/boot/efi/loader/loader.conf` contains the settings for the bootloader. Especially, setting the timeout to something else than 0 is useful. check `man loader.conf` for details.
 ```bash
-root@localhost-live:~# cat /boot/efi/loader/loader.conf
+# cat /boot/efi/loader/loader.conf
 timeout 5
 console-mode keep
 ```
 
 And by editing `/etc/kernel/cmdline` you can affect the generated boot entries in `/boot/efi/loader/entries` in the `options` line. Be careful here. These entries will end up in `/proc/cmdline`.
 ```bash
-root@localhost-live:~# cat /boot/efi/loader/entries/2afb3b8938a147c883226360efa9ca5e-6.8.7-300.fc40.x86_64.conf
+# cat /boot/efi/loader/entries/2afb3b8938a147c883226360efa9ca5e-6.8.7-300.fc40.x86_64.conf
 # Boot Loader Specification type#1 entry
 # File created by /usr/lib/kernel/install.d/90-loaderentry.install (systemd 255.4-1.fc40)
 title      Fedora Linux 40 (Sway)
@@ -133,7 +139,7 @@ For example, I always add `selinux=0 vconsole.font=ter-u24b` to `/etc/kernel/cmd
 
 ### Remove The old efi grub boot entries:
 ```bash
-root@localhost-live:~# efibootmgr
+# efibootmgr
 BootCurrent: 0001
 Timeout: 0 seconds
 BootOrder: 0001,0003,0002,0000
@@ -146,7 +152,7 @@ Boot0003* Fedora	HD(1,GPT,ca7c5d30-5ef2-4001-8ef1-dfdf57892f8a,0x800,0x12c000)/\
 The `systemd-boot` manager is `Linux Boot Manager` and grub is `Fedora`, which in this case is entry `0003`. The command to remove it is:
 
 ```bash
-root@localhost-live:~# efibootmgr -b3 -B
+# efibootmgr -b3 -B
 BootCurrent: 0001
 Timeout: 0 seconds
 BootOrder: 0001,0002,0000
@@ -163,30 +169,30 @@ Boot0002* UEFI Misc Device	PciRoot(0x0)/Pci(0x2,0x3)/Pci(0x0,0x0){auto_created_b
 This is what your `/boot/efi` partition should look like, if it's not, you probably missed something.
 
 ```bash
-root@it1notebook ~ #  find /boot/efi
+# find /boot/efi
 /boot/efi
-/boot/efi/BOOT/EFI
-/boot/efi/BOOT/EFI/BOOT
-/boot/efi/BOOT/EFI/BOOT/BOOTIA32.EFI
-/boot/efi/BOOT/EFI/BOOT/BOOTX64.EFI
-/boot/efi/BOOT/EFI/BOOT/fbia32.efi
-/boot/efi/BOOT/EFI/BOOT/fbx64.efi
-/boot/efi/BOOT/EFI/fedora
-/boot/efi/BOOT/EFI/fedora/grub.cfg
-/boot/efi/BOOT/EFI/fedora/BOOTIA32.CSV
-/boot/efi/BOOT/EFI/fedora/BOOTX64.CSV
-/boot/efi/BOOT/EFI/fedora/gcdia32.efi
-/boot/efi/BOOT/EFI/fedora/gcdx64.efi
-/boot/efi/BOOT/EFI/fedora/grubia32.efi
-/boot/efi/BOOT/EFI/fedora/grubx64.efi
-/boot/efi/BOOT/EFI/fedora/mmia32.efi
-/boot/efi/BOOT/EFI/fedora/mmx64.efi
-/boot/efi/BOOT/EFI/fedora/shim.efi
-/boot/efi/BOOT/EFI/fedora/shimia32.efi
-/boot/efi/BOOT/EFI/fedora/shimx64.efi
-/boot/efi/BOOT/EFI/systemd
-/boot/efi/BOOT/EFI/systemd/systemd-bootx64.efi
-/boot/efi/BOOT/EFI/Linux
+/boot/efi/EFI
+/boot/efi/EFI/BOOT
+/boot/efi/EFI/BOOT/BOOTIA32.EFI
+/boot/efi/EFI/BOOT/BOOTX64.EFI
+/boot/efi/EFI/BOOT/fbia32.efi
+/boot/efi/EFI/BOOT/fbx64.efi
+/boot/efi/EFI/fedora
+/boot/efi/EFI/fedora/grub.cfg
+/boot/efi/EFI/fedora/BOOTIA32.CSV
+/boot/efi/EFI/fedora/BOOTX64.CSV
+/boot/efi/EFI/fedora/gcdia32.efi
+/boot/efi/EFI/fedora/gcdx64.efi
+/boot/efi/EFI/fedora/grubia32.efi
+/boot/efi/EFI/fedora/grubx64.efi
+/boot/efi/EFI/fedora/mmia32.efi
+/boot/efi/EFI/fedora/mmx64.efi
+/boot/efi/EFI/fedora/shim.efi
+/boot/efi/EFI/fedora/shimia32.efi
+/boot/efi/EFI/fedora/shimx64.efi
+/boot/efi/EFI/systemd
+/boot/efi/EFI/systemd/systemd-bootx64.efi
+/boot/efi/EFI/Linux
 /boot/efi/System
 /boot/efi/System/Library
 /boot/efi/System/Library/CoreServices
@@ -217,7 +223,7 @@ Now you should be able to reboot. Do double-check if you really didn't see the g
 After which you can verify the output of `bootctl`:
 
 ```bash
-root@localhost-live:~# bootctl
+# bootctl
 System:
       Firmware: UEFI 2.70 (EDK II 1.00)
  Firmware Arch: x64
@@ -254,7 +260,7 @@ There are some leftovers produced by grub which can be removed
 ### Some leftover files.
 
 ```bash
-root@localhost-live:~# updatedb; locate grub
+# updatedb; locate grub
 /boot/efi/EFI/fedora/grub.cfg
 /boot/efi/EFI/fedora/grubia32.efi
 /boot/efi/EFI/fedora/grubx64.efi
@@ -277,25 +283,25 @@ root@localhost-live:~# updatedb; locate grub
 
 You can test if the file belongs to a package:
 ```bash
-root@localhost-live:~# rpm -qf /usr/sbin/grubby
+# rpm -qf /usr/sbin/grubby
 sdubby-1.0-8.fc40.noarch
 ```
 So that's not the real `grubby`, but the fake one which we installed before. We want to keep it.
 
 ```bash
-root@localhost-live:~# rpm -qf /boot/efi/EFI/fedora/grubia32.efi
+# rpm -qf /boot/efi/EFI/fedora/grubia32.efi
 file /boot/efi/EFI/fedora/grubia32.efi is not owned by any package
 ```
 
 That means it can safely be removed. And the same goes for all the other files matching grub in /boot/efi
 
 ```bash
-root@localhost-live:~# find /boot/efi -name '*grub*'  -delete
+# find /boot/efi -name '*grub*'  -delete
 ```
 
 The same goes for these:
 ```bash
-root@localhost-live:~# rm -rf /etc/grub.d /etc/default/grub
+# rm -rf /etc/grub.d /etc/default/grub
 ```
 
 ## fwupd
@@ -309,12 +315,12 @@ This might be a bit more tricky and it's really not necessary, so be careful or 
 
 ### Install fatresize
 ```bash
-root@localhost-live:~#  dnf install fatresize
+# dnf install fatresize
 ```
 
 ### Remove the  /boot partition
 ```
-root@localhost-live:~#  fdisk /dev/sda
+# fdisk /dev/sda
 
 Welcome to fdisk (util-linux 2.40.2).
 Changes will remain in memory only, until you decide to write them.
@@ -342,9 +348,9 @@ Device       Start      End  Sectors  Size Type
 
 Command (m for help):
 
-root@localhost-live:~#  umount /dev/sda1
-root@localhost-live:~#  umount /dev/sda2
-root@localhost-live:~#  fdisk /dev/sda
+# umount /dev/sda1
+# umount /dev/sda2
+# fdisk /dev/sda
 
 Welcome to fdisk (util-linux 2.40.2).
 Changes will remain in memory only, until you decide to write them.
@@ -422,13 +428,17 @@ Command (m for help): w
 The partition table has been altered.
 Syncing disks.
 
-root@localhost-live:~# fdisk -s /dev/sda1
+# fdisk -s /dev/sda1
 1662976
-root@localhost-live:~# fatresize -s 1662976k /dev/sda1
+# fatresize -s 1662976k /dev/sda1
 fatresize 1.1.0 (20240717)
 part(start=2048, end=3327999, length=3325952)
-root@localhost-live:~# mount /dev/sda1
-root@localhost-live:~# reboot
+# fsck.fat -n /dev/sda1
+# mount /dev/sda1
+# bootctl install
+# reboot
 ```
+
+Recreating the partition gives it a new PARTUUID, which breaks the `Linux Boot Manager` firmware entry. That's why `bootctl install` is run again before rebooting. (Alternatively, restore the old PARTUUID in fdisk expert mode: `x`, then `u`.)
 
 And there you have it, and hopefully you didn't brick your system.
